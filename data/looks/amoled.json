@@ -1,0 +1,32 @@
+{
+  "_about": "AMOLED Pure Black look for OLED screens with cyan accent.",
+  "name": "AMOLED",
+  "order": 5,
+  "dark": {
+    "background": "#000000",
+    "panel": "#0B0D10",
+    "raised": "#14181E",
+    "hairline": "#222730",
+    "text": "#F1F5F9",
+    "secondary_text": "#94A3B8",
+    "label": "#64748B",
+    "accent": "#38BDF8",
+    "on_accent": "#000000",
+    "destructive": "#F87171"
+  },
+  "type": {
+    "text": "plex_sans",
+    "numbers": "plex_mono",
+    "label_caps": true
+  },
+  "shape": {
+    "hairline": 1,
+    "corner": 8,
+    "small_corner": 6,
+    "panel_border": true
+  },
+  "art": {
+    "style": "line",
+    "stroke": 1.0
+  }
+}

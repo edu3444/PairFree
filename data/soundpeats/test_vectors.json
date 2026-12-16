@@ -1,0 +1,2838 @@
+{
+  "_about": "Language-neutral test vectors. Every implementation should reproduce these byte for byte. The decode cases are replies recorded from a SoundPEATS H3 (firmware S5 0.4.9, data/soundpeats/reports/S5_0.4.9.txt) plus edge cases from docs/soundpeats/PROTOCOL.md. 'reply' is the reply's command number; 'value' is the decoded value: a string, a number, null for unknown (FF), a boolean for a switch, or [a, b] pairs for level and key lists, where a level pair is [code, active]. 'ignored': true means the reply must not change the state. 'eq_layout' cases are complete EQ writes PeatsAudio sent to an H3 (S5) and an Air5 Pro+ (S2) (command 0E01, vendor 001D, one payload per band, in order), captured from the phone's Bluetooth log; building them from the model's 'eq' entry in data/soundpeats/devices.json and the user's gains must give the same bytes. 'eq_preset' cases are the writes for each preset in a model's 'eq.presets', captured the same way; building them from the preset's bands and the layout's master gain must give the same bytes.",
+  "build": [
+    {
+      "name": "get firmware version",
+      "vendor": "000A",
+      "command": "0309",
+      "payload": "",
+      "frame": "ff040000000a0309"
+    },
+    {
+      "name": "get battery left",
+      "vendor": "000A",
+      "command": "0306",
+      "payload": "",
+      "frame": "ff040000000a0306"
+    },
+    {
+      "name": "set anc_mode transparency",
+      "vendor": "000A",
+      "command": "0311",
+      "payload": "02",
+      "frame": "ff040001000a031102"
+    },
+    {
+      "name": "set anc_level traffic",
+      "vendor": "000A",
+      "command": "0325",
+      "payload": "14",
+      "frame": "ff040001000a032514"
+    },
+    {
+      "name": "set game_mode on",
+      "vendor": "000A",
+      "command": "030F",
+      "payload": "01",
+      "frame": "ff040001000a030f01"
+    },
+    {
+      "name": "set custom key: double tap left -> next",
+      "vendor": "000A",
+      "command": "03AB",
+      "payload": "0306",
+      "frame": "ff040002000a03ab0306"
+    },
+    {
+      "name": "set auto_shutdown 30 min",
+      "vendor": "000A",
+      "command": "036F",
+      "payload": "1e",
+      "frame": "ff040001000a036f1e"
+    },
+    {
+      "name": "eq band write",
+      "vendor": "001D",
+      "command": "0E01",
+      "payload": "a10000005d00b41ccc",
+      "frame": "ff040009001d0e01a10000005d00b41ccc"
+    }
+  ],
+  "parse": [
+    {
+      "name": "single reply",
+      "stream": "ff040002000a83060055",
+      "leftover": "",
+      "frames": [
+        {
+          "vendor": "000A",
+          "command": "8306",
+          "payload": "0055"
+        }
+      ]
+    },
+    {
+      "name": "two replies back to back",
+      "stream": "ff040002000a83060055ff040002000a83070050",
+      "leftover": "",
+      "frames": [
+        {
+          "vendor": "000A",
+          "command": "8306",
+          "payload": "0055"
+        },
+        {
+          "vendor": "000A",
+          "command": "8307",
+          "payload": "0050"
+        }
+      ]
+    },
+    {
+      "name": "version string",
+      "stream": "ff04000d000a8309005339395f78785f312e322e33",
+      "leftover": "",
+      "frames": [
+        {
+          "vendor": "000A",
+          "command": "8309",
+          "payload": "005339395f78785f312e322e33"
+        }
+      ]
+    },
+    {
+      "name": "leading garbage is skipped",
+      "stream": "0001ff040002000a83100002",
+      "leftover": "",
+      "frames": [
+        {
+          "vendor": "000A",
+          "command": "8310",
+          "payload": "0002"
+        }
+      ]
+    },
+    {
+      "name": "payload containing FF",
+      "stream": "ff040005000a83aa0001ff0203",
+      "leftover": "",
+      "frames": [
+        {
+          "vendor": "000A",
+          "command": "83AA",
+          "payload": "0001ff0203"
+        }
+      ]
+    },
+    {
+      "name": "truncated frame waits for more bytes",
+      "stream": "ff040002000a",
+      "leftover": "ff040002000a",
+      "frames": []
+    }
+  ],
+  "eq_band_0E01": [
+    {
+      "count": 10,
+      "index": 1,
+      "freq_hz": 31,
+      "gain_db": 3.0,
+      "q": 1.8,
+      "master_gain_db": 0.0,
+      "payload": "a10000005d00b41ccc"
+    },
+    {
+      "count": 10,
+      "index": 10,
+      "freq_hz": 16000,
+      "gain_db": -6.0,
+      "q": 1.8,
+      "master_gain_db": 0.0,
+      "payload": "aa0000bb80fe981ccc"
+    },
+    {
+      "count": 9,
+      "index": 1,
+      "freq_hz": 63,
+      "gain_db": 3.5,
+      "q": 0.7,
+      "master_gain_db": 0.0,
+      "payload": "91000000bd00d20b33"
+    },
+    {
+      "count": 9,
+      "index": 9,
+      "freq_hz": 16000,
+      "gain_db": -6.0,
+      "q": 1.41,
+      "master_gain_db": -2.5,
+      "payload": "99ff6abb80fe98168f"
+    },
+    {
+      "count": 8,
+      "index": 4,
+      "freq_hz": 500,
+      "gain_db": 0.0,
+      "q": 1.8,
+      "master_gain_db": 1.0,
+      "payload": "84003c05dc00001ccc"
+    }
+  ],
+  "eq_band_0E02": [
+    {
+      "count": 10,
+      "index": 1,
+      "freq_hz": 31,
+      "gain_db": 3.0,
+      "q": 1.8,
+      "master_gain_db": 0.0,
+      "payload": "0a010000005d00b41ccc"
+    },
+    {
+      "count": 10,
+      "index": 10,
+      "freq_hz": 16000,
+      "gain_db": -6.0,
+      "q": 1.8,
+      "master_gain_db": 0.0,
+      "payload": "0a0a0000bb80fe981ccc"
+    },
+    {
+      "count": 9,
+      "index": 1,
+      "freq_hz": 63,
+      "gain_db": 3.5,
+      "q": 0.7,
+      "master_gain_db": 0.0,
+      "payload": "0901000000bd00d20b33"
+    },
+    {
+      "count": 9,
+      "index": 9,
+      "freq_hz": 16000,
+      "gain_db": -6.0,
+      "q": 1.41,
+      "master_gain_db": -2.5,
+      "payload": "0909ff6abb80fe98168f"
+    },
+    {
+      "count": 8,
+      "index": 4,
+      "freq_hz": 500,
+      "gain_db": 0.0,
+      "q": 1.8,
+      "master_gain_db": 1.0,
+      "payload": "0804003c05dc00001ccc"
+    }
+  ],
+  "ble_qualcomm": [
+    {
+      "name": "get firmware version",
+      "frame": "ff040000000a0309",
+      "ble_packet": "000a0309"
+    },
+    {
+      "name": "get battery left",
+      "frame": "ff040000000a0306",
+      "ble_packet": "000a0306"
+    },
+    {
+      "name": "set anc_mode transparency",
+      "frame": "ff040001000a031102",
+      "ble_packet": "000a031102"
+    },
+    {
+      "name": "set anc_level traffic",
+      "frame": "ff040001000a032514",
+      "ble_packet": "000a032514"
+    },
+    {
+      "name": "set game_mode on",
+      "frame": "ff040001000a030f01",
+      "ble_packet": "000a030f01"
+    },
+    {
+      "name": "set custom key: double tap left -> next",
+      "frame": "ff040002000a03ab0306",
+      "ble_packet": "000a03ab0306"
+    },
+    {
+      "name": "set auto_shutdown 30 min",
+      "frame": "ff040001000a036f1e",
+      "ble_packet": "000a036f1e"
+    },
+    {
+      "name": "eq band write",
+      "frame": "ff040009001d0e01a10000005d00b41ccc",
+      "ble_packet": "001d0e01a10000005d00b41ccc"
+    }
+  ],
+  "decode": [
+    {
+      "name": "H3: firmware version",
+      "reply": "8309",
+      "payload": "0053355f32303235303630355f56302e342e39",
+      "value": "S5_20250605_V0.4.9"
+    },
+    {
+      "name": "H3: battery left",
+      "reply": "8306",
+      "payload": "0064",
+      "value": 100
+    },
+    {
+      "name": "H3: battery case",
+      "reply": "8323",
+      "payload": "002f",
+      "value": 47
+    },
+    {
+      "name": "H3: battery right unknown, seen during a touch",
+      "reply": "8307",
+      "payload": "00ff",
+      "value": null
+    },
+    {
+      "name": "H3: ANC off",
+      "reply": "8310",
+      "payload": "0000",
+      "value": 0
+    },
+    {
+      "name": "H3: ANC on, sent unasked after a SET",
+      "reply": "8310",
+      "payload": "0001",
+      "value": 1
+    },
+    {
+      "name": "H3: ANC scenes",
+      "reply": "8324",
+      "payload": "001101120013001400",
+      "value": [
+        [
+          17,
+          true
+        ],
+        [
+          18,
+          false
+        ],
+        [
+          19,
+          false
+        ],
+        [
+          20,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "H3: transparency levels",
+      "reply": "834C",
+      "payload": "0001000201",
+      "value": [
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "H3: game mode off",
+      "reply": "830E",
+      "payload": "0000",
+      "value": false
+    },
+    {
+      "name": "H3: multipoint off",
+      "reply": "8314",
+      "payload": "0000",
+      "value": false
+    },
+    {
+      "name": "H3: LDAC on",
+      "reply": "8338",
+      "payload": "0001",
+      "value": true
+    },
+    {
+      "name": "H3: touch not disabled",
+      "reply": "8312",
+      "payload": "0000",
+      "value": false
+    },
+    {
+      "name": "H3: custom keys",
+      "reply": "83AA",
+      "payload": "0001020201030304030505060607070806",
+      "value": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "H3: prompt volume",
+      "reply": "8319",
+      "payload": "000b",
+      "value": 11
+    },
+    {
+      "name": "H3: voice prompts in English",
+      "reply": "8321",
+      "payload": "0000",
+      "value": 0
+    },
+    {
+      "name": "level list without a status byte",
+      "reply": "8324",
+      "payload": "12001301",
+      "value": [
+        [
+          18,
+          false
+        ],
+        [
+          19,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "battery reply with status 01 is ignored",
+      "reply": "8306",
+      "payload": "0164",
+      "ignored": true
+    },
+    {
+      "name": "switch reply with an error status is ignored",
+      "reply": "830E",
+      "payload": "0100",
+      "ignored": true
+    }
+  ],
+  "eq_layout": [
+    {
+      "name": "Reset: the base curve alone",
+      "model": "S2",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "a1fd30006000961000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960003c1800",
+        "a6fd30151801e01333",
+        "a7fd302a3000d23000",
+        "a8fd304074fed42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "name": "lowest band all the way up",
+      "model": "S2",
+      "user_gains_db": [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "a1fd30006001fe1000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960003c1800",
+        "a6fd30151801e01333",
+        "a7fd302a3000d23000",
+        "a8fd304074fed42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "name": "highest band all the way down",
+      "model": "S2",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -6
+      ],
+      "payloads": [
+        "a1fd30006000961000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960003c1800",
+        "a6fd30151801e01333",
+        "a7fd302a3000d23000",
+        "a8fd304074fed42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca000781800"
+      ]
+    },
+    {
+      "name": "1.8 kHz up one step",
+      "model": "S2",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "a1fd30006000961000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960003c1800",
+        "a6fd301518021c1333",
+        "a7fd302a3000d23000",
+        "a8fd304074fed42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "name": "800 Hz up one step",
+      "model": "S2",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "a1fd30006000961000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd30096000781800",
+        "a6fd30151801e01333",
+        "a7fd302a3000d23000",
+        "a8fd304074fed42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "name": "C30: Reset: the base curve alone (SOUNDPEATS Classic in the recording, issue #10)",
+      "model": "S22",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "0901fef2003cfda81800",
+        "0902fef201e0fe201666",
+        "0903fef20384fed40ccc",
+        "0904fef20960ff4c1000",
+        "0905fef2151800ba1800",
+        "0906fef220d000b41800",
+        "0907fef23a98ff101000",
+        "0908fef25dc000f01333",
+        "0909fef2bb8000f00800"
+      ]
+    },
+    {
+      "name": "Clip C10: a custom curve, +6 dB on the 1 kHz slider (the user's second recording, issue #9)",
+      "model": "T2",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00001ccc",
+        "100aff88017700001ccc",
+        "100bff8802ee00001ccc",
+        "100cff8805dc00001ccc",
+        "100dff880bb801681ccc",
+        "100eff88177000001ccc",
+        "100fff882ee000001ccc",
+        "1010ff885dc000001ccc"
+      ]
+    },
+    {
+      "name": "Reset: the base curve alone",
+      "model": "S19",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba00061ccc",
+        "100affe2017700061ccc",
+        "100bffe202ee00061ccc",
+        "100cffe205dc00061ccc",
+        "100dffe20bb800061ccc",
+        "100effe2177000061ccc",
+        "100fffe22ee000061ccc",
+        "1010ffe25dc000061ccc"
+      ]
+    },
+    {
+      "name": "Reset: the base curve alone",
+      "model": "S7",
+      "user_gains_db": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "payloads": [
+        "1401ff4c007800001000",
+        "1402ff4c00f000781000",
+        "1403ff4c02eefee01666",
+        "1404ff4c0708ffc41000",
+        "1405ff4c122a00961800",
+        "1406ff4c1770ffca1000",
+        "1407ff4c1e3cfde40ccc",
+        "1408ff4c48a8fe202800",
+        "1409ff4c5bc2fd6c2ccc",
+        "140aff4c86c4003c3000",
+        "140bff4c005d00061ccc",
+        "140cff4c00ba00061ccc",
+        "140dff4c017700061ccc",
+        "140eff4c02ee00061ccc",
+        "140fff4c05dc00061ccc",
+        "1410ff4c0bb800061ccc",
+        "1411ff4c177000061ccc",
+        "1412ff4c2ee000061ccc",
+        "1413ff4c5dc000061ccc",
+        "1414ff4cbb8000061ccc"
+      ]
+    }
+  ],
+  "eq_preset": [
+    {
+      "model": "S5",
+      "preset": "Bass boost",
+      "payloads": [
+        "a1ff88009601200800",
+        "a2ff8801e0fee01999",
+        "a3ff88041affd00b33",
+        "a4ff880960010e1000",
+        "a5ff8812c0014a1000",
+        "a6ff8820d001861800",
+        "a7ff8835e8ff6a1ccc",
+        "a8ff885dc0ff2e6000",
+        "a9ff888ca000481800",
+        "aaff88c738fff41800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Bass reduction",
+      "payloads": [
+        "a1ff88009600780800",
+        "a2ff8801e0fe201999",
+        "a3ff88041aff400b33",
+        "a4ff88096000b41000",
+        "a5ff8812c0014a1000",
+        "a6ff8820d001861800",
+        "a7ff8835e8ff6a1ccc",
+        "a8ff885dc0ff2e6000",
+        "a9ff888ca000481800",
+        "aaff88c738fff41800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Treble enhancement",
+      "payloads": [
+        "a1ff88009600d20800",
+        "a2ff8801e0fe981999",
+        "a3ff88041aff640b33",
+        "a4ff88096000de1000",
+        "a5ff8812c0014a1000",
+        "a6ff8820d001861800",
+        "a7ff8835e8ffe21ccc",
+        "a8ff885dc0ffa66000",
+        "a9ff888ca000b41800",
+        "aaff88c73800781800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Electronic",
+      "payloads": [
+        "a1ff880096012c0800",
+        "a2ff8801e0fed41999",
+        "a3ff88041affe20b33",
+        "a4ff880960001e1000",
+        "a5ff8812c000f01000",
+        "a6ff8820d0ff4c2ccc",
+        "a7ff883a9800f02000",
+        "a8ff885dc0fed46000",
+        "a9ff888ca000961000",
+        "aaff88c738ffc41000"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Popular",
+      "payloads": [
+        "a1ff88009600780800",
+        "a2ff8801e0fed41999",
+        "a3ff88041affc40b33",
+        "a4ff88096000b41000",
+        "a5ff8812c000b41000",
+        "a6ff8820d000f01800",
+        "a7ff8835e8ffc41ccc",
+        "a8ff885dc0ff886000",
+        "a9ff888ca0000c1800",
+        "aaff88c738ff4c1800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Classical Music",
+      "payloads": [
+        "a1ff88009600d20800",
+        "a2ff8801e0ff4c1999",
+        "a3ff880438000c0b33",
+        "a4ff88096000c01000",
+        "a5ff8812c001201000",
+        "a6ff8820d000b41800",
+        "a7ff8835e8ff761800",
+        "a8ff885dc0ff2e6000",
+        "a9ff888ca0005a1800",
+        "aaff88c738fff41800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Rock&roll",
+      "payloads": [
+        "a1ff88009601200800",
+        "a2ff8801e0fee01999",
+        "a3ff88041affd00b33",
+        "a4ff880960010e1000",
+        "a5ff8812c0014a1000",
+        "a6ff8820d0014a1800",
+        "a7ff8835e8ffe21ccc",
+        "a8ff885dc0ffa66000",
+        "a9ff888ca000b41800",
+        "aaff88c73800781800"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Folk",
+      "payloads": [
+        "a1ff88003c00b40800",
+        "a2ff8801e0ff4c1999",
+        "a3ff88041affc40b33",
+        "a4ff880960ffc41000",
+        "a5ff8812c001681000",
+        "a6ff8820d000b41000",
+        "a7ff883a9800781000",
+        "a8ff885dc0ff106000",
+        "a9ff888ca0003c1000",
+        "aaff88c73800b41000"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "Book Whisper",
+      "payloads": [
+        "a1ff88003cfe200800",
+        "a2ff8801e0fe200800",
+        "a3ff88041a00000b33",
+        "a4ff88096000781000",
+        "a5ff8812c000f01000",
+        "a6ff8820d0012c1000",
+        "a7ff883a98012c1000",
+        "a8ff885dc0fda81000",
+        "a9ff888ca0fe201000",
+        "aaff88c738fe201000"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "HIFI",
+      "payloads": [
+        "a1ff88003c00f01000",
+        "a2ff8801e0ffe21333",
+        "a3ff88041aff6a0b33",
+        "a4ff880960003c1000",
+        "a5ff8812c000961000",
+        "a6ff8820d000f01000",
+        "a7ff883a98003c1199",
+        "a8ff884fb0003c1b33",
+        "a9ff8872d8003c2000",
+        "aaff88a9ec00782000"
+      ]
+    },
+    {
+      "model": "S5",
+      "preset": "ACG",
+      "payloads": [
+        "a1ff880096012c0800",
+        "a2ff8801e0fe201999",
+        "a3ff88041afed40b33",
+        "a4ff88096000781000",
+        "a5ff8812c0012c1000",
+        "a6ff8820d000b42000",
+        "a7ff883a9800782000",
+        "a8ff885dc0fed44000",
+        "a9ff888ca0003c1000",
+        "aaff88c738ffc41000"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Treble enhancement",
+      "payloads": [
+        "a1fd30006000961000",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960003c1800",
+        "a6fd30151801e01333",
+        "a7fd302a30012c3000",
+        "a8fd304074ffc42000",
+        "a9fd305dc0ffc43800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Electronic",
+      "payloads": [
+        "a1fd30006000f01000",
+        "a2fd3000c3012c1000",
+        "a3fd30021cff881333",
+        "a4fd3005dc00b41800",
+        "a5fd30096000b41000",
+        "a6fd30151801681333",
+        "a7fd302a30012c2000",
+        "a8fd304074ff881000",
+        "a9fd305dc0003c2000",
+        "aafd308ca001e01333"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Classical Music",
+      "payloads": [
+        "a1fd30006000f01000",
+        "a2fd3000c3012c1800",
+        "a3fd30021cff4c1333",
+        "a4fd3005dc00781800",
+        "a5fd300960005a1800",
+        "a6fd301518012c1333",
+        "a7fd302a30003c3000",
+        "a8fd304074fe982000",
+        "a9fd305dc0fe983800",
+        "aafd308ca0012c1800"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Rock&roll",
+      "payloads": [
+        "a1fd30006000f01000",
+        "a2fd3000c3012c1800",
+        "a3fd30021cff4c1333",
+        "a4fd3005dc00781800",
+        "a5fd300960005a1800",
+        "a6fd30151801e01333",
+        "a7fd302a30012c3000",
+        "a8fd304074ffc42000",
+        "a9fd305dc0ffc43800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Folk",
+      "payloads": [
+        "a1fd300060ffc41000",
+        "a2fd3000c300781800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc001e1800",
+        "a5fd300960005a1800",
+        "a6fd30151801681333",
+        "a7fd302a30012c1000",
+        "a8fd304074fe982000",
+        "a9fd305dc0fed43800",
+        "aafd308ca001e01800"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "Book Whisper",
+      "payloads": [
+        "a1fd300060fe200800",
+        "a2fd3000c300b41800",
+        "a3fd30021cfe981333",
+        "a4fd3005dc012c1000",
+        "a5fd30096000f01800",
+        "a6fd30151801a41333",
+        "a7fd302a30012c1000",
+        "a8fd304074ffc42000",
+        "a9fd305dc0ff4c3800",
+        "aafd308ca0fd301000"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "HIFI",
+      "payloads": [
+        "a1fd30006000b40ccc",
+        "a2fd3000c300d21000",
+        "a3fd30021cff4c1333",
+        "a4fd30041a003c0ccc",
+        "a5fd300960003c0ccc",
+        "a6fd3012c0012c1000",
+        "a7fd3020d001861333",
+        "a8fd304074fed42800",
+        "a9fd305dc0ff105000",
+        "aafd308ca001a40ccc"
+      ]
+    },
+    {
+      "model": "S2",
+      "preset": "ACG",
+      "payloads": [
+        "a1fd300060012c1000",
+        "a2fd3000c3012c1000",
+        "a3fd30021cff101333",
+        "a4fd3005dcffe21800",
+        "a5fd300960003c1800",
+        "a6fd301518021c1000",
+        "a7fd302a3001682000",
+        "a8fd304074ff102000",
+        "a9fd305dc0ff883800",
+        "aafd308ca0021c1800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Bass boost",
+      "payloads": [
+        "0901fef2009600781000",
+        "0902fef201e0fe981666",
+        "0903fef20384ff100ccc",
+        "0904fef20960ff881000",
+        "0905fef2151800ba1800",
+        "0906fef220d000b41800",
+        "0907fef23a98ff101000",
+        "0908fef25dc000f01333",
+        "0909fef2bb8000f00800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Bass reduction",
+      "payloads": [
+        "0901fef2003cfcf40e66",
+        "0902fef201e0fd6c1666",
+        "0903fef20384fe980ccc",
+        "0904fef20960ff101000",
+        "0905fef2151800ba1800",
+        "0906fef220d000b41800",
+        "0907fef23a98ff101000",
+        "0908fef25dc000f01333",
+        "0909fef2bb8000f00800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Treble enhancement",
+      "payloads": [
+        "0901fef2003cfda81800",
+        "0902fef201e0fe201666",
+        "0903fef20384fed40ccc",
+        "0904fef20960ff4c1000",
+        "0905fef2151800ba1800",
+        "0906fef220d000f01800",
+        "0907fef23a98ffc41000",
+        "0908fef25dc001681333",
+        "0909fef2bb80012c0800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Electronic",
+      "payloads": [
+        "0901fef20096003c1000",
+        "0902fef201e0fe7a1666",
+        "0903fef20384ff100ccc",
+        "0904fef20960ff4c1000",
+        "0905fef2151800f01800",
+        "0906fef220d0012c1800",
+        "0907fef23a98ff4c1000",
+        "0908fef25dc0012c1333",
+        "0909fef2bb8000f00800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Popular",
+      "payloads": [
+        "0901fef2003cfd301000",
+        "0902fef201e0fe981666",
+        "0903fef20384ff4c0ccc",
+        "0904fef20960ff881000",
+        "0905fef2151800b41800",
+        "0906fef220d000b41800",
+        "0907fef23a98ff881000",
+        "0908fef25dc000f01333",
+        "0909fef2bb8000f00800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Classical Music",
+      "payloads": [
+        "0901fef2009600b40e66",
+        "0902fef201e0fe981666",
+        "0903fef20384ff4c0ccc",
+        "0904fef20960ff4c1000",
+        "0905fef21518003c1800",
+        "0906fef220d000781800",
+        "0907fef23a98fed41000",
+        "0908fef25dc000b41333",
+        "0909fef2bb8000b40800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Rock&roll",
+      "payloads": [
+        "0901fef2009600781000",
+        "0902fef201e0fed41666",
+        "0903fef20384ff4c0ccc",
+        "0904fef20960ff101000",
+        "0905fef2151800d21800",
+        "0906fef220d000b41800",
+        "0907fef23a98ffc41000",
+        "0908fef25dc0012c1333",
+        "0909fef2bb8001680800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Folk",
+      "payloads": [
+        "0901fef2003cfc7c1800",
+        "0902fef201e0fe981666",
+        "0903fef20384fed40ccc",
+        "0904fef20960ff881000",
+        "0905fef2151800d21800",
+        "0906fef220d0012c1800",
+        "0907fef23a98ff101000",
+        "0908fef25dc0003c1333",
+        "0909fef2bb8000780800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "Book Whisper",
+      "payloads": [
+        "0901fef2003cfbc80800",
+        "0902fef201e0fbc81000",
+        "0903fef20384ff880ccc",
+        "0904fef2096000781000",
+        "0905fef21518003c1800",
+        "0906fef220d000781800",
+        "0907fef23a9800b41000",
+        "0908fef25dc000781333",
+        "0909fef2bb80fcb80ccc"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "HIFI",
+      "payloads": [
+        "0901fef2003cfed42000",
+        "0902fef201e0fe201666",
+        "0903fef20384fe5c0ccc",
+        "0904fef20960ffc41000",
+        "0905fef21518010e1800",
+        "0906fef220d000f01800",
+        "0907fef23a98ff4c1000",
+        "0908fef25dc000f01333",
+        "0909fef2bb80014a0800"
+      ]
+    },
+    {
+      "model": "S22",
+      "preset": "ACG",
+      "payloads": [
+        "0901fef2009600780e66",
+        "0902fef201e0ff101666",
+        "0903fef20384fed40ccc",
+        "0904fef20960fed41000",
+        "0905fef2151800f01800",
+        "0906fef220d0012c1800",
+        "0907fef23a98ff881000",
+        "0908fef25dc000f01333",
+        "0909fef2bb8000b40800"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Hightone enhancement",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00000ccc",
+        "100aff88017700000ccc",
+        "100bff8802ee00000ccc",
+        "100cff8805dc00000ccc",
+        "100dff880bb800000ccc",
+        "100eff881770003c0ccc",
+        "100fff882ee000780ccc",
+        "1010ff885dc000780ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Bass enhance",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00780ccc",
+        "100aff88017700780ccc",
+        "100bff8802ee00780ccc",
+        "100cff8805dc003c0ccc",
+        "100dff880bb800000ccc",
+        "100eff88177000000ccc",
+        "100fff882ee000000ccc",
+        "1010ff885dc000000ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Bass weakening",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800baff880ccc",
+        "100aff880177ff880ccc",
+        "100bff8802eeff880ccc",
+        "100cff8805dcffc40ccc",
+        "100dff880bb800000ccc",
+        "100eff88177000000ccc",
+        "100fff882ee000000ccc",
+        "1010ff885dc000000ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Rock",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba003c0ccc",
+        "100aff88017700780ccc",
+        "100bff8802ee00780ccc",
+        "100cff8805dc00780ccc",
+        "100dff880bb8ff100ccc",
+        "100eff881770003c0ccc",
+        "100fff882ee000780ccc",
+        "1010ff885dc000780ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Popularity",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800baff880ccc",
+        "100aff880177003c0ccc",
+        "100bff8802ee00780ccc",
+        "100cff8805dc00780ccc",
+        "100dff880bb8003c0ccc",
+        "100eff881770ff880ccc",
+        "100fff882ee0ffc40ccc",
+        "1010ff885dc0ff880ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Electronic",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00780ccc",
+        "100aff88017700780ccc",
+        "100bff8802ee003c0ccc",
+        "100cff8805dcffc40ccc",
+        "100dff880bb8003c0ccc",
+        "100eff88177000000ccc",
+        "100fff882ee0003c0ccc",
+        "1010ff885dc000b40ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Ballad",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800baff100ccc",
+        "100aff88017700f00ccc",
+        "100bff8802eeff880ccc",
+        "100cff8805dcffc40ccc",
+        "100dff880bb8003c0ccc",
+        "100eff88177000780ccc",
+        "100fff882ee000780ccc",
+        "1010ff885dc0ffc40ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "Classical",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00780ccc",
+        "100aff88017700780ccc",
+        "100bff8802ee003c0ccc",
+        "100cff8805dc003c0ccc",
+        "100dff880bb8ffc40ccc",
+        "100eff881770ffc40ccc",
+        "100fff882ee0ff880ccc",
+        "1010ff885dc0ff4c0ccc"
+      ]
+    },
+    {
+      "model": "T2",
+      "preset": "TRUEFREE Classic",
+      "payloads": [
+        "1001ff88009600000e66",
+        "1002ff88010e00060b33",
+        "1003ff8803a2ff101000",
+        "1004ff880708ffc41000",
+        "1005ff88122a00b41800",
+        "1006ff881e3cfda80ccc",
+        "1007ff8848a8fe5c2800",
+        "1008ff885bc2fe202ccc",
+        "1009ff8800ba00001ccc",
+        "100aff88017700001ccc",
+        "100bff8802ee00001ccc",
+        "100cff8805dc00001ccc",
+        "100dff88012c00001ccc",
+        "100eff88177000001ccc",
+        "100fff882ee000001ccc",
+        "1010ff885dc000001ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Treble enhancement",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba00000ccc",
+        "100affe2017700000ccc",
+        "100bffe202ee00000ccc",
+        "100cffe205dc00000ccc",
+        "100dffe20bb800000ccc",
+        "100effe21770003c0ccc",
+        "100fffe22ee000780ccc",
+        "1010ffe25dc000780ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Bass boost",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba00780ccc",
+        "100affe2017700780ccc",
+        "100bffe202ee00780ccc",
+        "100cffe205dc003c0ccc",
+        "100dffe20bb800000ccc",
+        "100effe2177000000ccc",
+        "100fffe22ee000000ccc",
+        "1010ffe25dc000000ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Bass reduction",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200baff880ccc",
+        "100affe20177ff880ccc",
+        "100bffe202eeff880ccc",
+        "100cffe205dcffc40ccc",
+        "100dffe20bb800000ccc",
+        "100effe2177000000ccc",
+        "100fffe22ee000000ccc",
+        "1010ffe25dc000000ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Rock&roll",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba003c0ccc",
+        "100affe2017700780ccc",
+        "100bffe202ee00780ccc",
+        "100cffe205dc00780ccc",
+        "100dffe20bb8ff100ccc",
+        "100effe21770003c0ccc",
+        "100fffe22ee000780ccc",
+        "1010ffe25dc000780ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Popular",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200baff880ccc",
+        "100affe20177003c0ccc",
+        "100bffe202ee00780ccc",
+        "100cffe205dc00780ccc",
+        "100dffe20bb8003c0ccc",
+        "100effe21770ff880ccc",
+        "100fffe22ee0ffc40ccc",
+        "1010ffe25dc0ff880ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Electronic",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba00780ccc",
+        "100affe2017700780ccc",
+        "100bffe202ee003c0ccc",
+        "100cffe205dcffc40ccc",
+        "100dffe20bb8003c0ccc",
+        "100effe2177000000ccc",
+        "100fffe22ee0003c0ccc",
+        "1010ffe25dc000b40ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Folk",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200baff100ccc",
+        "100affe2017700f00ccc",
+        "100bffe202eeff880ccc",
+        "100cffe205dcffc40ccc",
+        "100dffe20bb8003c0ccc",
+        "100effe2177000780ccc",
+        "100fffe22ee000780ccc",
+        "1010ffe25dc0ffc40ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Classical Music",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200ba00780ccc",
+        "100affe2017700780ccc",
+        "100bffe202ee003c0ccc",
+        "100cffe205dc003c0ccc",
+        "100dffe20bb8ffc40ccc",
+        "100effe21770ffc40ccc",
+        "100fffe22ee0ff880ccc",
+        "1010ffe25dc0ff4c0ccc"
+      ]
+    },
+    {
+      "model": "S19",
+      "preset": "Book Whisper",
+      "payloads": [
+        "1001ffe2007800000e66",
+        "1002ffe2010e00b40ccc",
+        "1003ffe2030cfed41800",
+        "1004ffe204b0003c0ccc",
+        "1005ffe21af400d21333",
+        "1006ffe22de4fe5c14cc",
+        "1007ffe24fb0fe982000",
+        "1008ffe2697800781999",
+        "1009ffe200bafd300ccc",
+        "100affe2017700780ccc",
+        "100bffe202ee00780ccc",
+        "100cffe205dc003c0ccc",
+        "100dffe20bb8003c0ccc",
+        "100effe2177000f00ccc",
+        "100fffe22ee000780ccc",
+        "1010ffe25dc0fd300ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Treble enhancement",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00ba00000ccc",
+        "120cff4c017700000ccc",
+        "120dff4c02ee00000ccc",
+        "120eff4c05dc00000ccc",
+        "120fff4c0bb800000ccc",
+        "1210ff4c1770003c0ccc",
+        "1211ff4c2ee000780ccc",
+        "1212ff4c5dc000780ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Bass boost",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00ba00780ccc",
+        "120cff4c017700780ccc",
+        "120dff4c02ee00780ccc",
+        "120eff4c05dc003c0ccc",
+        "120fff4c0bb800000ccc",
+        "1210ff4c177000000ccc",
+        "1211ff4c2ee000000ccc",
+        "1212ff4c5dc000000ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Bass reduction",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00baff880ccc",
+        "120cff4c0177ff880ccc",
+        "120dff4c02eeff880ccc",
+        "120eff4c05dcffc40ccc",
+        "120fff4c0bb800000ccc",
+        "1210ff4c177000000ccc",
+        "1211ff4c2ee000000ccc",
+        "1212ff4c5dc000000ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Rock&roll",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00ba003c0ccc",
+        "120cff4c017700780ccc",
+        "120dff4c02ee00780ccc",
+        "120eff4c05dc00780ccc",
+        "120fff4c0bb8ff100ccc",
+        "1210ff4c1770003c0ccc",
+        "1211ff4c2ee000780ccc",
+        "1212ff4c5dc000780ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Popular",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00baff880ccc",
+        "120cff4c0177003c0ccc",
+        "120dff4c02ee00780ccc",
+        "120eff4c05dc00780ccc",
+        "120fff4c0bb8003c0ccc",
+        "1210ff4c1770ff880ccc",
+        "1211ff4c2ee0ffc40ccc",
+        "1212ff4c5dc0ff880ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Electronic",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00ba00780ccc",
+        "120cff4c017700780ccc",
+        "120dff4c02ee003c0ccc",
+        "120eff4c05dcffc40ccc",
+        "120fff4c0bb8003c0ccc",
+        "1210ff4c177000000ccc",
+        "1211ff4c2ee0003c0ccc",
+        "1212ff4c5dc000b40ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Folk",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00baff100ccc",
+        "120cff4c017700f00ccc",
+        "120dff4c02eeff880ccc",
+        "120eff4c05dcffc40ccc",
+        "120fff4c0bb8003c0ccc",
+        "1210ff4c177000780ccc",
+        "1211ff4c2ee000780ccc",
+        "1212ff4c5dc0ffc40ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Classical Music",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00ba00780ccc",
+        "120cff4c017700780ccc",
+        "120dff4c02ee003c0ccc",
+        "120eff4c05dc003c0ccc",
+        "120fff4c0bb8ffc40ccc",
+        "1210ff4c1770ffc40ccc",
+        "1211ff4c2ee0ff880ccc",
+        "1212ff4c5dc0ff4c0ccc"
+      ]
+    },
+    {
+      "model": "S7",
+      "preset": "Book Whisper",
+      "payloads": [
+        "1201ff4c007800001000",
+        "1202ff4c00f000781000",
+        "1203ff4c02eefee01666",
+        "1204ff4c0708ffc41000",
+        "1205ff4c122a00961800",
+        "1206ff4c1770ffca1000",
+        "1207ff4c1e3cfde40ccc",
+        "1208ff4c48a8fe202800",
+        "1209ff4c5bc2fd6c2ccc",
+        "120aff4c86c4003c3000",
+        "120bff4c00bafd300ccc",
+        "120cff4c017700780ccc",
+        "120dff4c02ee00780ccc",
+        "120eff4c05dc003c0ccc",
+        "120fff4c0bb8003c0ccc",
+        "1210ff4c177000f00ccc",
+        "1211ff4c2ee000780ccc",
+        "1212ff4c5dc0fd300ccc"
+      ]
+    }
+  ],
+  "qcy_packets": [
+    {
+      "name": "noise mode anc",
+      "items": [
+        {
+          "id": "0C",
+          "value": "63"
+        }
+      ],
+      "packet": "ff030c0163"
+    },
+    {
+      "name": "noise mode off",
+      "items": [
+        {
+          "id": "0C",
+          "value": "02"
+        }
+      ],
+      "packet": "ff030c0102"
+    },
+    {
+      "name": "noise mode transparency",
+      "items": [
+        {
+          "id": "0C",
+          "value": "A5"
+        }
+      ],
+      "packet": "ff030c01a5"
+    },
+    {
+      "name": "game mode on",
+      "items": [
+        {
+          "id": "09",
+          "value": "01"
+        }
+      ],
+      "packet": "ff03090101"
+    },
+    {
+      "name": "game mode off",
+      "items": [
+        {
+          "id": "09",
+          "value": "02"
+        }
+      ],
+      "packet": "ff03090102"
+    },
+    {
+      "name": "touch disabled on",
+      "items": [
+        {
+          "id": "10",
+          "value": "01"
+        }
+      ],
+      "packet": "ff03100101"
+    },
+    {
+      "name": "multipoint on",
+      "items": [
+        {
+          "id": "24",
+          "value": "01"
+        }
+      ],
+      "packet": "ff03240101"
+    },
+    {
+      "name": "ldac off",
+      "items": [
+        {
+          "id": "23",
+          "value": "00"
+        }
+      ],
+      "packet": "ff03230100"
+    },
+    {
+      "name": "request multipoint",
+      "items": [
+        {
+          "id": "FE",
+          "value": "24"
+        }
+      ],
+      "packet": "ff03fe0124"
+    },
+    {
+      "name": "prompt language german",
+      "items": [
+        {
+          "id": "19",
+          "value": "57513033"
+        }
+      ],
+      "packet": "ff06190457513033"
+    },
+    {
+      "name": "reset buttons",
+      "items": [
+        {
+          "id": "26",
+          "value": ""
+        }
+      ],
+      "packet": "ff022600"
+    },
+    {
+      "name": "settings report with two items",
+      "items": [
+        {
+          "id": "0C",
+          "value": "63"
+        },
+        {
+          "id": "09",
+          "value": "02"
+        }
+      ],
+      "packet": "ff060c0163090102"
+    }
+  ],
+  "qcy_eq": [
+    {
+      "master_gain_db": 0.0,
+      "bands": [
+        {
+          "freq_hz": 31,
+          "gain_db": 3.0,
+          "q": 1.8
+        }
+      ],
+      "payload": "0000001f002c01b400"
+    },
+    {
+      "master_gain_db": -3.0,
+      "bands": [
+        {
+          "freq_hz": 1000,
+          "gain_db": -6.0,
+          "q": 0.7
+        },
+        {
+          "freq_hz": 16000,
+          "gain_db": 2.5,
+          "q": 1.8
+        }
+      ],
+      "payload": "00d4fee803a8fd4600803efa00b400"
+    }
+  ],
+  "qcy_buttons": [
+    {
+      "name": "double tap left = next",
+      "pairs": [
+        [
+          3,
+          3
+        ]
+      ],
+      "payload": "0303"
+    },
+    {
+      "name": "hold right = ANC cycle",
+      "pairs": [
+        [
+          10,
+          11
+        ]
+      ],
+      "payload": "0a0b"
+    }
+  ],
+  "gaia": {
+    "_about": "GAIA v3 on vendor 001D, from the H3 (S5) while PeatsAudio ran the fit test (data/soundpeats/reports/S5_S2_fit_drain_leaudio.txt). PeatsAudio sent its register request with frame version 03, before it set the protocol version to 4; this app sends 04 like every other frame, which the H3 also answers.",
+    "requests": [
+      {
+        "name": "which GAIA features",
+        "frame": "ff040000001d0001"
+      },
+      {
+        "name": "fit test: subscribe to the fit feature",
+        "frame": "ff040001001d000709"
+      },
+      {
+        "name": "fit test: start",
+        "frame": "ff040001001d120001"
+      }
+    ],
+    "features": [
+      {
+        "name": "H3",
+        "reply": "0101",
+        "payload": "000d010c010901050108070103060207010005",
+        "features": [
+          "00",
+          "01",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "0c",
+          "0d"
+        ]
+      }
+    ],
+    "fit_results": [
+      {
+        "name": "H3, both earbuds in the ears: PeatsAudio showed a good fit",
+        "notification": "1280",
+        "payload": "0101",
+        "left": "good",
+        "right": "good"
+      },
+      {
+        "name": "H3, both earbuds on a desk: PeatsAudio showed Not fit",
+        "notification": "1280",
+        "payload": "0202",
+        "left": "not_fit",
+        "right": "not_fit"
+      },
+      {
+        "name": "H3, only the left earbud in the ear, run from SoundPeter",
+        "notification": "1280",
+        "payload": "0102",
+        "left": "good",
+        "right": "not_fit"
+      }
+    ]
+  },
+  "eq_recorded": {
+    "_about": "EQ writes PeatsAudio sent to the H3 (S5), Air5 Pro+ (S2) and C30 (S22), captured from the phone's Bluetooth log or a user's recording, kept whole as recorded. The models' curves in devices.json have since been updated to the SOUNDPEATS app's newer ones, so only the cases that still match are also in eq_layout and eq_preset; tools/import_eq_capture.py is tested against these.",
+    "eq_layout": [
+      {
+        "name": "owner's Customize1 curve, sent when the EQ screen opened",
+        "model": "S5",
+        "user_gains_db": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "payloads": [
+          "a1ff880096014a0800",
+          "a2ff8801e0fed41999",
+          "a3ff88041aff640b33",
+          "a4ff88096000de1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff6a6000",
+          "a9ff888ca000c01800",
+          "aaff88c738006c1800"
+        ]
+      },
+      {
+        "name": "50 Hz at +6",
+        "model": "S5",
+        "user_gains_db": [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1ff880096023a0800",
+          "a2ff8801e0fe981999",
+          "a3ff88041aff640b33",
+          "a4ff88096000de1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca000481800",
+          "aaff88c738fff41800"
+        ]
+      },
+      {
+        "name": "Reset: the base curve alone",
+        "model": "S5",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1ff88009600d20800",
+          "a2ff8801e0fe981999",
+          "a3ff88041aff640b33",
+          "a4ff88096000de1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca000481800",
+          "aaff88c738fff41800"
+        ]
+      },
+      {
+        "name": "17 kHz at -6",
+        "model": "S5",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -6
+        ],
+        "payloads": [
+          "a1ff88009600d20800",
+          "a2ff8801e0fe981999",
+          "a3ff88041aff640b33",
+          "a4ff88096000de1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca000481800",
+          "aaff88c738fe8c1800"
+        ]
+      },
+      {
+        "name": "Reset: the base curve alone",
+        "model": "S2",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1fd30006000961000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960003c1800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "name": "lowest band all the way up",
+        "model": "S2",
+        "user_gains_db": [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1fd30006001fe1000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960003c1800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "name": "highest band all the way down",
+        "model": "S2",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -6
+        ],
+        "payloads": [
+          "a1fd30006000961000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960003c1800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca000781800"
+        ]
+      },
+      {
+        "name": "1.8 kHz up one step",
+        "model": "S2",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1fd30006000961000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960003c1800",
+          "a6fd301518021c1333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "name": "800 Hz up one step",
+        "model": "S2",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "a1fd30006000961000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd30096000781800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "name": "C30: Reset: the base curve alone (SOUNDPEATS Classic in the recording, issue #10)",
+        "model": "S22",
+        "user_gains_db": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "payloads": [
+          "0901fef2003cfda81800",
+          "0902fef201e0fe201666",
+          "0903fef20384fed40ccc",
+          "0904fef20960ff4c1000",
+          "0905fef2151800ba1800",
+          "0906fef220d000b41800",
+          "0907fef23a98ff101000",
+          "0908fef25dc000f01333",
+          "0909fef2bb8000f00800"
+        ]
+      }
+    ],
+    "eq_preset": [
+      {
+        "model": "S5",
+        "preset": "Bass Boost",
+        "payloads": [
+          "a1ff88009601200800",
+          "a2ff8801e0fee01999",
+          "a3ff88041affd00b33",
+          "a4ff880960010e1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca000481800",
+          "aaff88c738fff41800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Bass Reduce",
+        "payloads": [
+          "a1ff88009600780800",
+          "a2ff8801e0fe201999",
+          "a3ff88041aff400b33",
+          "a4ff88096000b41000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ff6a1ccc",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca000481800",
+          "aaff88c738fff41800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Treble Boost",
+        "payloads": [
+          "a1ff88009600d20800",
+          "a2ff8801e0fe981999",
+          "a3ff88041aff640b33",
+          "a4ff88096000de1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d001861800",
+          "a7ff8835e8ffe21ccc",
+          "a8ff885dc0ffa66000",
+          "a9ff888ca000b41800",
+          "aaff88c73800781800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Electronic",
+        "payloads": [
+          "a1ff880096012c0800",
+          "a2ff8801e0fed41999",
+          "a3ff88041affe20b33",
+          "a4ff880960001e1000",
+          "a5ff8812c000f01000",
+          "a6ff8820d0ff4c2ccc",
+          "a7ff883a9800f02000",
+          "a8ff885dc0fed46000",
+          "a9ff888ca000961000",
+          "aaff88c738ffc41000"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Pop",
+        "payloads": [
+          "a1ff88009600780800",
+          "a2ff8801e0fed41999",
+          "a3ff88041affc40b33",
+          "a4ff88096000b41000",
+          "a5ff8812c000b41000",
+          "a6ff8820d000f01800",
+          "a7ff8835e8ffc41ccc",
+          "a8ff885dc0ff886000",
+          "a9ff888ca0000c1800",
+          "aaff88c738ff4c1800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Classical",
+        "payloads": [
+          "a1ff88009600d20800",
+          "a2ff8801e0ff4c1999",
+          "a3ff880438000c0b33",
+          "a4ff88096000c01000",
+          "a5ff8812c001201000",
+          "a6ff8820d000b41800",
+          "a7ff8835e8ff761800",
+          "a8ff885dc0ff2e6000",
+          "a9ff888ca0005a1800",
+          "aaff88c738fff41800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Rock",
+        "payloads": [
+          "a1ff88009601200800",
+          "a2ff8801e0fee01999",
+          "a3ff88041affd00b33",
+          "a4ff880960010e1000",
+          "a5ff8812c0014a1000",
+          "a6ff8820d0014a1800",
+          "a7ff8835e8ffe21ccc",
+          "a8ff885dc0ffa66000",
+          "a9ff888ca000b41800",
+          "aaff88c73800781800"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Folk",
+        "payloads": [
+          "a1ff88003c00b40800",
+          "a2ff8801e0ff4c1999",
+          "a3ff88041affc40b33",
+          "a4ff880960ffc41000",
+          "a5ff8812c001681000",
+          "a6ff8820d000b41000",
+          "a7ff883a9800781000",
+          "a8ff885dc0ff106000",
+          "a9ff888ca0003c1000",
+          "aaff88c73800b41000"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "Book Whisper",
+        "payloads": [
+          "a1ff88003cfe200800",
+          "a2ff8801e0fe200800",
+          "a3ff88041a00000b33",
+          "a4ff88096000781000",
+          "a5ff8812c000f01000",
+          "a6ff8820d0012c1000",
+          "a7ff883a98012c1000",
+          "a8ff885dc0fda81000",
+          "a9ff888ca0fe201000",
+          "aaff88c738fe201000"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "HIFI",
+        "payloads": [
+          "a1ff88003c00f01000",
+          "a2ff8801e0ffe21333",
+          "a3ff88041aff6a0b33",
+          "a4ff880960003c1000",
+          "a5ff8812c000961000",
+          "a6ff8820d000f01000",
+          "a7ff883a98003c1199",
+          "a8ff884fb0003c1b33",
+          "a9ff8872d8003c2000",
+          "aaff88a9ec00782000"
+        ]
+      },
+      {
+        "model": "S5",
+        "preset": "ACG",
+        "payloads": [
+          "a1ff880096012c0800",
+          "a2ff8801e0fe201999",
+          "a3ff88041afed40b33",
+          "a4ff88096000781000",
+          "a5ff8812c0012c1000",
+          "a6ff8820d000b42000",
+          "a7ff883a9800782000",
+          "a8ff885dc0fed44000",
+          "a9ff888ca0003c1000",
+          "aaff88c738ffc41000"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Bass Boost",
+        "payloads": [
+          "a1fd300060012c1000",
+          "a2fd3000c3012c1000",
+          "a3fd30021cff4c1333",
+          "a4fd3005dc00781800",
+          "a5fd300960003c1800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Bass Reduce",
+        "payloads": [
+          "a1fd300060001e1000",
+          "a2fd3000c3001e1800",
+          "a3fd30021cfe201333",
+          "a4fd3005dcffc41800",
+          "a5fd300960001e1800",
+          "a6fd30151801e01333",
+          "a7fd302a3000d23000",
+          "a8fd304074fed42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Treble Boost",
+        "payloads": [
+          "a1fd30006000961000",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960003c1800",
+          "a6fd30151801e01333",
+          "a7fd302a30012c3000",
+          "a8fd304074ffc42000",
+          "a9fd305dc0ffc43800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Pop",
+        "payloads": [
+          "a1fd300060001e1000",
+          "a2fd3000c3003c1333",
+          "a3fd30021cfeb61333",
+          "a4fd30096000780ccc",
+          "a5fd3012c000f01000",
+          "a6fd301fa401861333",
+          "a7fd304074ff102800",
+          "a8fd305dc0fda85000",
+          "a9fd308ca0012c2000",
+          "aafd30bb80fe983000"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Electronic",
+        "payloads": [
+          "a1fd30006000f01000",
+          "a2fd3000c3012c1000",
+          "a3fd30021cff881333",
+          "a4fd3005dc00b41800",
+          "a5fd30096000b41000",
+          "a6fd30151801681333",
+          "a7fd302a30012c2000",
+          "a8fd304074ff881000",
+          "a9fd305dc0003c2000",
+          "aafd308ca001e01333"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Classical",
+        "payloads": [
+          "a1fd30006000f01000",
+          "a2fd3000c3012c1800",
+          "a3fd30021cff4c1333",
+          "a4fd3005dc00781800",
+          "a5fd300960005a1800",
+          "a6fd301518012c1333",
+          "a7fd302a30003c3000",
+          "a8fd304074fe982000",
+          "a9fd305dc0fe983800",
+          "aafd308ca0012c1800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Rock",
+        "payloads": [
+          "a1fd30006000f01000",
+          "a2fd3000c3012c1800",
+          "a3fd30021cff4c1333",
+          "a4fd3005dc00781800",
+          "a5fd300960005a1800",
+          "a6fd30151801e01333",
+          "a7fd302a30012c3000",
+          "a8fd304074ffc42000",
+          "a9fd305dc0ffc43800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Folk",
+        "payloads": [
+          "a1fd300060ffc41000",
+          "a2fd3000c300781800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc001e1800",
+          "a5fd300960005a1800",
+          "a6fd30151801681333",
+          "a7fd302a30012c1000",
+          "a8fd304074fe982000",
+          "a9fd305dc0fed43800",
+          "aafd308ca001e01800"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "Book Whisper",
+        "payloads": [
+          "a1fd300060fe200800",
+          "a2fd3000c300b41800",
+          "a3fd30021cfe981333",
+          "a4fd3005dc012c1000",
+          "a5fd30096000f01800",
+          "a6fd30151801a41333",
+          "a7fd302a30012c1000",
+          "a8fd304074ffc42000",
+          "a9fd305dc0ff4c3800",
+          "aafd308ca0fd301000"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "HIFI",
+        "payloads": [
+          "a1fd30006000b40ccc",
+          "a2fd3000c300d21000",
+          "a3fd30021cff4c1333",
+          "a4fd30041a003c0ccc",
+          "a5fd300960003c0ccc",
+          "a6fd3012c0012c1000",
+          "a7fd3020d001861333",
+          "a8fd304074fed42800",
+          "a9fd305dc0ff105000",
+          "aafd308ca001a40ccc"
+        ]
+      },
+      {
+        "model": "S2",
+        "preset": "ACG",
+        "payloads": [
+          "a1fd300060012c1000",
+          "a2fd3000c3012c1000",
+          "a3fd30021cff101333",
+          "a4fd3005dcffe21800",
+          "a5fd300960003c1800",
+          "a6fd301518021c1000",
+          "a7fd302a3001682000",
+          "a8fd304074ff102000",
+          "a9fd305dc0ff883800",
+          "aafd308ca0021c1800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Bass Boost",
+        "payloads": [
+          "0901fef2009600781000",
+          "0902fef201e0fe981666",
+          "0903fef20384ff100ccc",
+          "0904fef20960ff881000",
+          "0905fef2151800ba1800",
+          "0906fef220d000b41800",
+          "0907fef23a98ff101000",
+          "0908fef25dc000f01333",
+          "0909fef2bb8000f00800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Bass Reduce",
+        "payloads": [
+          "0901fef2003cfcf40e66",
+          "0902fef201e0fd6c1666",
+          "0903fef20384fe980ccc",
+          "0904fef20960ff101000",
+          "0905fef2151800ba1800",
+          "0906fef220d000b41800",
+          "0907fef23a98ff101000",
+          "0908fef25dc000f01333",
+          "0909fef2bb8000f00800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Treble enhancement",
+        "payloads": [
+          "0901fef2003cfda81800",
+          "0902fef201e0fe201666",
+          "0903fef20384fed40ccc",
+          "0904fef20960ff4c1000",
+          "0905fef2151800ba1800",
+          "0906fef220d000f01800",
+          "0907fef23a98ffc41000",
+          "0908fef25dc001681333",
+          "0909fef2bb80012c0800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Electronic",
+        "payloads": [
+          "0901fef20096003c1000",
+          "0902fef201e0fe7a1666",
+          "0903fef20384ff100ccc",
+          "0904fef20960ff4c1000",
+          "0905fef2151800f01800",
+          "0906fef220d0012c1800",
+          "0907fef23a98ff4c1000",
+          "0908fef25dc0012c1333",
+          "0909fef2bb8000f00800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Popular",
+        "payloads": [
+          "0901fef2003cfd301000",
+          "0902fef201e0fe981666",
+          "0903fef20384ff4c0ccc",
+          "0904fef20960ff881000",
+          "0905fef2151800b41800",
+          "0906fef220d000b41800",
+          "0907fef23a98ff881000",
+          "0908fef25dc000f01333",
+          "0909fef2bb8000f00800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Classical Music",
+        "payloads": [
+          "0901fef2009600b40e66",
+          "0902fef201e0fe981666",
+          "0903fef20384ff4c0ccc",
+          "0904fef20960ff4c1000",
+          "0905fef21518003c1800",
+          "0906fef220d000781800",
+          "0907fef23a98fed41000",
+          "0908fef25dc000b41333",
+          "0909fef2bb8000b40800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Rock&Roll",
+        "payloads": [
+          "0901fef2009600781000",
+          "0902fef201e0fed41666",
+          "0903fef20384ff4c0ccc",
+          "0904fef20960ff101000",
+          "0905fef2151800d21800",
+          "0906fef220d000b41800",
+          "0907fef23a98ffc41000",
+          "0908fef25dc0012c1333",
+          "0909fef2bb8001680800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Folk",
+        "payloads": [
+          "0901fef2003cfc7c1800",
+          "0902fef201e0fe981666",
+          "0903fef20384fed40ccc",
+          "0904fef20960ff881000",
+          "0905fef2151800d21800",
+          "0906fef220d0012c1800",
+          "0907fef23a98ff101000",
+          "0908fef25dc0003c1333",
+          "0909fef2bb8000780800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "Book Whisper",
+        "payloads": [
+          "0901fef2003cfbc80800",
+          "0902fef201e0fbc81000",
+          "0903fef20384ff880ccc",
+          "0904fef2096000781000",
+          "0905fef21518003c1800",
+          "0906fef220d000781800",
+          "0907fef23a9800b41000",
+          "0908fef25dc000781333",
+          "0909fef2bb80fcb80ccc"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "HIFI",
+        "payloads": [
+          "0901fef2003cfed42000",
+          "0902fef201e0fe201666",
+          "0903fef20384fe5c0ccc",
+          "0904fef20960ffc41000",
+          "0905fef21518010e1800",
+          "0906fef220d000f01800",
+          "0907fef23a98ff4c1000",
+          "0908fef25dc000f01333",
+          "0909fef2bb80014a0800"
+        ]
+      },
+      {
+        "model": "S22",
+        "preset": "ACG",
+        "payloads": [
+          "0901fef2009600780e66",
+          "0902fef201e0ff101666",
+          "0903fef20384fed40ccc",
+          "0904fef20960fed41000",
+          "0905fef2151800f01800",
+          "0906fef220d0012c1800",
+          "0907fef23a98ff881000",
+          "0908fef25dc000f01333",
+          "0909fef2bb8000b40800"
+        ]
+      }
+    ]
+  }
+}

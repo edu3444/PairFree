@@ -1,0 +1,67 @@
+# Things that must never be committed
+*.apk
+*.xapk
+*.apks
+*.aab
+*.dex
+*.so
+*.ufw
+*.fot
+*.fw
+firmware/
+decompiled/
+jadx-out/
+*.jadx
+
+# Bluetooth captures can contain device addresses and other traffic
+*.btsnoop
+*.cfa
+btsnoop_hci.log*
+*.pcap
+*.pcapng
+
+# Raw replies from SoundPEATS' server (tools/fetch_server_data.py). Vendor data: review before committing any of it.
+server_dump/
+server_dump.zip
+
+# Secrets
+.env
+*.keystore
+*.jks
+local.properties
+google-services.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Android / Gradle / Kotlin
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.kotlin/
+
+# IDEs and OS
+.idea/
+.vscode/
+.vs/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Agent notes hold personal paths: kept on the owner machine only
+CLAUDE.md
+.claude/agents/
+docs/*/AGENTS.md
+
+# The owner's local reminder of the mirror-build command
+Sync.txt
+
+# Logs of tools/verify_all.py
+build-logs/
